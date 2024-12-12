@@ -1,0 +1,31 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build"
+    },
+    "devDependencies": {
+        "@inertiajs/vue3": "^1.0.0",
+        "@popperjs/core": "^2.11.6",
+        "@vitejs/plugin-vue": "^5.0.0",
+        "autoprefixer": "^10.4.12",
+        "axios": "^1.6.4",
+        "bootstrap": "^5.2.3",
+        "bootstrap-icons": "^1.11.3",
+        "feather-icons": "^4.29.2",
+        "laravel-mix": "^6.0.49",
+        "laravel-vite-plugin": "^1.0",
+        "postcss": "^8.4.31",
+        "sass": "^1.56.1",
+        "vite": "^5.0",
+        "vue": "^3.4.0",
+        "vue-feather": "^2.0.0",
+        "vue-sweetalert2": "^5.0.11",
+        "vue3-carousel": "^0.3.3",
+        "vuex": "^4.1.0"
+    },
+    "dependencies": {
+        "@yeger/vue-masonry-wall": "^5.0.15"
+    }
+}
