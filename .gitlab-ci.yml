@@ -19,7 +19,9 @@ build:image:
       --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
       --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
   only:
-    - main
+    - develop
+    - staging
+    - release
 
 build:compose:
   stage: build
@@ -45,11 +47,13 @@ build:compose:
         backend-api-logs:
       EOF
     - >
-      [[ $CI_COMMIT_REF_SLUG == "main" ]] || sed -i 's/# //' docker-compose.yml
+      [[ $CI_COMMIT_REF_SLUG == "develop" ]] || sed -i 's/# //' docker-compose.yml
   after_script:
     - echo "ARTIFACT_URL=$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$CI_JOB_ID/artifacts" >> build.env
   only:
-    - main
+    - develop
+    - staging
+    - release
   artifacts:
     name: "$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
@@ -65,7 +69,7 @@ approve:
   allow_failure: false
   only:
     - release
-    
+
 # Reference: https://stackoverflow.com/a/62640982
 deploy:
   stage: deploy
@@ -98,4 +102,6 @@ deploy:
       fi
   allow_failure: false
   only:
-    - main
+    - develop
+    - staging
+    - release
