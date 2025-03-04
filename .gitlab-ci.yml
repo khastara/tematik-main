@@ -20,7 +20,7 @@ build:image:
       --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
   only:
     - develop
-    - staging
+    - main
     - release
 
 build:compose:
@@ -52,7 +52,7 @@ build:compose:
     - echo "ARTIFACT_URL=$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$CI_JOB_ID/artifacts" >> build.env
   only:
     - develop
-    - staging
+    - main
     - release
   artifacts:
     name: "$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
@@ -103,5 +103,5 @@ deploy:
   allow_failure: false
   only:
     - develop
-    - staging
+    - main
     - release
