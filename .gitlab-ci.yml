@@ -48,7 +48,7 @@ build:compose:
         backend-api-logs:
       EOF
     - >
-      [[ $CI_COMMIT_REF_SLUG == "develop" ]] || sed -i 's/# //' docker-compose.yml
+      [[ $CI_COMMIT_REF_SLUG == "main" ]] || sed -i 's/# //' docker-compose.yml
   after_script:
     - echo "ARTIFACT_URL=$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$CI_JOB_ID/artifacts" >> build.env
   only:
