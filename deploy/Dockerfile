@@ -1,5 +1,5 @@
 # stage 1: build stage
-FROM php:8.4.1-fpm-alpine as build
+FROM php:8.3.1-fpm-alpine as build
 
 # installing system dependencies and php extensions
 RUN apk add --no-cache \
