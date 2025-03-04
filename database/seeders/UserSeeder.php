@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
         }
 
         $perm = ['list','create','edit','delete'];
-        $models = ['user','role','organization','category','banner','tema','konten'];
+        $models = ['user','role','organization','category','tema','konten'];
         $combine = [];
         for($i = 0; $i < count($models);$i++) {
             for($j = 0; $j < count($perm);$j++) {

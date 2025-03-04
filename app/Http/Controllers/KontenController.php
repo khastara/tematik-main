@@ -98,10 +98,12 @@ class KontenController extends Controller
         }
         try {
             $filename = null;
-            if ($request->hasFile('image') && in_array($request->type,['article','image'])){
-                $name = now()->timestamp.".{$request->image->getClientOriginalName()}";
-                $filename = $request->image->storeAs('assets/tema/konten/image', $name, 'public');
-            } else if ($request->hasFile('video') && $request->type == 'video'){
+            $fileimage = null;
+            if ($request->hasFile('image')){
+                $nameimage = now()->timestamp.".{$request->image->getClientOriginalName()}";
+                $fileimage = $request->image->storeAs('assets/tema/konten/image', $nameimage, 'public');
+            }
+            if ($request->hasFile('video') && $request->type == 'video'){
                 $name = now()->timestamp.".{$request->video->getClientOriginalName()}";
                 $filename = $request->video->storeAs('assets/tema/konten/video', $name, 'public');
             } else if ($request->hasFile('file') && in_array($request->type,['jurnal','buku'])){
@@ -112,11 +114,11 @@ class KontenController extends Controller
                 $konten = \App\Models\Konten::create([
                     'title' => $request->title,
                     'type' => $request->type,
-                    'description' => !in_array($request->type,['image','video']) ? null : ($request->desc ?? null),
-                    'editorial' => !in_array($request->type,['article','jurnal','buku']) ? null : ($request->editorial ?? null),
+                    'description' => null,
+                    'editorial' => $request->editorial,
                     'writer' => !in_array($request->type,['article','jurnal','buku']) ? null :  ($request->writer ?? null),
                     'video' => $request->type != 'video' ? null : ($request->hasFile('video') ? $filename : $request->video),
-                    'image' => !in_array($request->type,['article','image']) ? null : $filename,
+                    'image' => $fileimage,
                     'file' => !in_array($request->type,['jurnal','buku']) ? null : $filename,
                     'tema_id' => $id->id
                 ]); 
@@ -178,10 +180,11 @@ class KontenController extends Controller
         }
 
         try {
-            $filename = in_array($id->type,['image','article']) ? $id->image : (in_array($id->type,['jurnal','buku']) ? $id->file : $id->video);
-            if ($request->hasFile('image') && in_array($id->type,['article','image'])){
-                $name = now()->timestamp.".{$request->image->getClientOriginalName()}";
-                $filename = $request->image->storeAs('assets/tema/konten/image', $name, 'public');
+            $filename = in_array($id->type,['jurnal','buku']) ? $id->file : $id->video;
+            $fileimage = $id->image;
+            if ($request->hasFile('image')){
+                $nameimage = now()->timestamp.".{$request->image->getClientOriginalName()}";
+                $fileimage = $request->image->storeAs('assets/tema/konten/image', $nameimage, 'public');
             }
             if ($request->hasFile('video') && $id->type == 'video'){
                 $name = now()->timestamp.".{$request->video->getClientOriginalName()}";
@@ -195,11 +198,11 @@ class KontenController extends Controller
                 if ($request->set_desc) $id->desc();
                 $id->update([
                     'title' => $request->title,
-                    'description' => !in_array($id->type,['image','video']) ? null : ($request->desc ?? null),
-                    'editorial' => !in_array($id->type,['article','jurnal','buku']) ? null : ($request->editorial ?? null),
+                    'description' => null,
+                    'editorial' => $request->editorial,
                     'writer' => !in_array($id->type,['article','jurnal','buku']) ? null :  ($request->writer ?? null),
                     'video' => $id->type != 'video' ? null : ($request->hasFile('video') ? $filename : $request->video),
-                    'image' => !in_array($id->type,['article','image']) ? null : $filename,
+                    'image' => $fileimage,
                     'file' => !in_array($id->type,['jurnal','buku']) ? null : $filename,
                     'tema_description' => $request->set_desc
                 ]);
@@ -290,15 +293,15 @@ class KontenController extends Controller
                             'type' => $request->type,
                             'description' => intval($request->description) ? $data[intval($request->description)] : null,
                             'editorial' => intval($request->editorial) ? $data[intval($request->editorial)] : null,
-                            'writer' => intval($request->writer) ? str_replace('\n', "",$data[intval($request->writer)]) : null,
-                            'video' => intval($request->video) ? $this->checkData($request->type,$data[intval($request->video)]) : null,
-                            'image' => intval($request->image) ? $this->checkData($request->type == 'article' ? 'image' : $request->type,$data[intval($request->image)]) : null,
-                            'file' => intval($request->file) ? $this->checkData($request->type,$data[intval($request->file)]) : null,
+                            'writer' => intval($request->writer) ? str_replace('\r\n', "",$data[intval($request->writer)]) : null,
+                            'video' => intval($request->video) ? $this->checkData('video',$data[intval($request->video)]) : null,
+                            'image' => intval($request->image) ? $this->checkData('image',$data[intval($request->image)]) : null,
+                            'file' => intval($request->file) ? $this->checkData('file',$data[intval($request->file)]) : null,
                             'tema_id' => $id->id
                         ]); 
                         foreach ($fields as $field) {
                             $temp = explode('-',$field);
-                            $konten->setMeta(trim($temp[0]),strpos(str_replace('\n', "\n",$data[$temp[1]]), "\n") === false ? $data[$temp[1]] : '');
+                            $konten->setMeta(trim($temp[0]),strpos(str_replace('\r\n', "\n",$data[$temp[1]]), "\n") === false ? $data[$temp[1]] : '');
                         }
                     DB::commit();
                 }
@@ -318,7 +321,7 @@ class KontenController extends Controller
 
     function checkData ($type, $data)
     {
-        $exist = strpos(str_replace('\n', "\n",$data), "\n") === false  ? $data : null;
+        $exist = strpos(str_replace('\r\n', "\n",$data), "\n") === false  ? $data : null;
         $temp = 'assets/tema/konten/'.(in_array($type,['image','video']) ? $type : 'file').'/';
         return $exist ? ($temp.$exist) : null;
     }

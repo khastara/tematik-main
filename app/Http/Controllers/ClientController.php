@@ -294,7 +294,7 @@ class ClientController extends Controller
                         'image' => $item->image,
                         'video' => $item->video,
                         'description' => $item->description,
-                        'editorial' => $this::trimHtmlString($item->editorial, 150),
+                        'editorial' => $item->editorial, 150,
                         'file' => $item->file,
                         'writer' => $item->writer,
                         'created_at' => $item->created_at
