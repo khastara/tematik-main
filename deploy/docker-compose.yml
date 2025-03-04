@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  laravel:
+    restart: unless-stopped
+    container_name: laravelapp
+    build:
+      context: ..
+      dockerfile: ./deploy/Dockerfile
+    ports:
+      - "8002:80"
